@@ -7,7 +7,7 @@ import {
 import { Logo } from '../Logo'
 import { school } from '../content'
 import { ACTIVITY_TYPES, EVENT_TYPES } from '../config'
-import { DEMO, loadAll, checkPin, saveItem, deleteItem, uploadImage, resetDemo } from '../data/api'
+import { DEMO, loadAll, login, saveItem, deleteItem, uploadImage, resetDemo } from '../data/api'
 import { compressImage } from '../hub/art'
 import { fmtDate, todayISO, bd, norm } from '../utils'
 import { Modal, Confirm, Field } from './ui'
@@ -44,7 +44,7 @@ function Login({ onOk }) {
   const submit = async (e) => {
     e.preventDefault(); if (!pin) return setErr('اكتبي الرقم السري')
     setBusy(true); setErr('')
-    try { const name = await checkPin(pin); onOk({ pin, name }) } catch (x) { setErr(x.message) }
+    try { const { name, key } = await login(pin); onOk({ pin: key, name }) } catch (x) { setErr(x.message) }
     setBusy(false)
   }
   return (
@@ -57,7 +57,7 @@ function Login({ onOk }) {
             <div className="inico"><KeyRound size={18} /><input type="password" inputMode="numeric" autoComplete="current-password" dir="ltr" value={pin} onChange={(e) => { setPin(e.target.value); setErr('') }} /></div>
           </Field>
           <button className="btn primary lg block" type="submit" disabled={busy}>{busy ? <Loader2 size={18} className="spin" /> : <LogIn size={18} />}دخول</button>
-          {DEMO && <div className="demo"><b>وضع تجريبي</b><small>الرقم السري للتجربة: 1234 (شيماء) أو 5678 (الوكيل). الإضافات بتتحفظ على الجهاز ده بس لحد ما يتربط Google Sheet.</small></div>}
+          {DEMO && <div className="demo"><b>وضع تجريبي</b><small>الرقم السري للتجربة: 1234 (شيماء) أو 5678 (الوكيل). الإضافات بتتحفظ على الجهاز ده بس — النسخة اللي على Vercel بتحفظ في قاعدة البيانات.</small></div>}
         </form>
       </div>
     </div>
@@ -76,6 +76,7 @@ function Panel({ auth, onLogout }) {
   const [askReset, setAskReset] = useState(false)
   const say = (msg, kind = 'ok') => { setToast({ msg, kind }); setTimeout(() => setToast(null), 3200) }
   const reload = () => loadAll().then(setData).catch((e) => setErr(e.message))
+  const guard = (e) => { if (e.status === 401) { say(e.message, 'bad'); setTimeout(onLogout, 1500) } throw e }
   useEffect(() => { reload() }, [])
 
   const today = todayISO()
@@ -89,12 +90,12 @@ function Panel({ auth, onLogout }) {
   }, [data, tab, q])
 
   const save = async (item) => {
-    const saved = await saveItem(auth.pin, tab, item, auth.name)
+    const saved = await saveItem(auth.pin, tab, item, auth.name).catch(guard)
     setData((d) => { const l = d[tab].filter((x) => x.id !== saved.id); return { ...d, [tab]: item.id ? d[tab].map((x) => (x.id === saved.id ? saved : x)) : [saved, ...l] } })
     say(item.id ? 'تم حفظ التعديل — ظاهر في البوابة' : `تمت إضافة ${t.one} — ظاهر في البوابة`)
   }
   const remove = async (x) => {
-    try { await deleteItem(auth.pin, tab, x.id); setData((d) => ({ ...d, [tab]: d[tab].filter((y) => y.id !== x.id) })); say('تم الحذف') } catch (e) { say(e.message, 'bad') }
+    try { await deleteItem(auth.pin, tab, x.id).catch(guard); setData((d) => ({ ...d, [tab]: d[tab].filter((y) => y.id !== x.id) })); say('تم الحذف') } catch (e) { say(e.message, 'bad') }
   }
 
   const stats = data && [
@@ -116,7 +117,7 @@ function Panel({ auth, onLogout }) {
         </div>
       </header>
       <main className="wrap ad-main">
-        {DEMO && <div className="ad-demo"><b>وضع تجريبي:</b> الإضافات بتتحفظ على الجهاز ده بس. بعد ربط Google Sheet (الخطوات في README) أي حاجة تضيفيها إنتي أو الوكيل هتظهر للكل.<button className="btn sm ghost" onClick={() => setAskReset(true)}><RotateCcw size={14} />رجّع البيانات التجريبية</button></div>}
+        {DEMO && <div className="ad-demo"><b>وضع تجريبي:</b> الإضافات بتتحفظ على الجهاز ده بس. على Vercel (بعد إعداد قاعدة البيانات — الخطوات في README) أي حاجة تضيفيها إنتي أو الوكيل هتظهر للكل.<button className="btn sm ghost" onClick={() => setAskReset(true)}><RotateCcw size={14} />رجّع البيانات التجريبية</button></div>}
         {err && <div className="ad-err">{err} <button className="btn sm ghost" onClick={() => { setErr(''); reload() }}>إعادة المحاولة</button></div>}
 
         <div className="stats ad-stats">
@@ -194,7 +195,7 @@ function ItemForm({ col, one, value, pin, onSave, onClose }) {
       for (let i = 0; i < files.length; i++) {
         setBusy(`جارٍ رفع الصورة ${i + 1} من ${files.length}…`)
         const small = await compressImage(files[i], DEMO ? 900 : 1600, DEMO ? 0.7 : 0.82)
-        urls.push(await uploadImage(pin, small, files[i].name))
+        urls.push(await uploadImage(pin, small))
       }
       set(k, many ? [...(v[k] || []), ...urls] : urls[0])
     } catch (e) { setErr(e.message === 'not image' ? 'الملف لازم يكون صورة (JPG أو PNG)' : e.message) }
