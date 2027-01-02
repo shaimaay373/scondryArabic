@@ -406,7 +406,7 @@ function Viewer({ items, start = 0, onClose }) {
   const onScroll = () => { const el = ref.current; setI(Math.round(Math.abs(el.scrollLeft) / el.clientWidth)) }
   return (
     <div className="viewer" role="dialog" aria-modal="true" aria-label="عرض الصور">
-      <div className="vtop"><span>{i + 1} / {items.length}</span><b>{bd(items[i]?.caption)}</b><button className="icon-btn light" onClick={onClose} aria-label="إغلاق"><X size={24} /></button></div>
+      <div className="vtop"><span>{i + 1} من {items.length}</span><b>{bd(items[i]?.caption)}</b><button className="icon-btn light" onClick={onClose} aria-label="إغلاق"><X size={24} /></button></div>
       <div className="vtrack" ref={ref} onScroll={onScroll}>
         {items.map((it, k) => <div className="vslide" key={k}><img src={it.src} alt={it.caption} /></div>)}
       </div>
