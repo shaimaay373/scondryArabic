@@ -15,8 +15,27 @@ export const COLS = {
 let clientPromise = globalThis.__mongo
 export async function db() {
   if (!process.env.MONGODB_URI) throw httpError(500, 'MONGODB_URI مش متحط في إعدادات Vercel')
-  if (!clientPromise) clientPromise = globalThis.__mongo = new MongoClient(process.env.MONGODB_URI, { maxPoolSize: 5 }).connect()
-  return (await clientPromise).db(process.env.MONGODB_DB || 'arabic_hub')
+  if (!clientPromise) {
+    let client
+    try { client = new MongoClient(process.env.MONGODB_URI.trim(), { maxPoolSize: 5, serverSelectionTimeoutMS: 8000 }) }
+    catch (e) { throw httpError(500, 'رابط MONGODB_URI مكتوب غلط — لازم يبدأ بـ mongodb:// أو mongodb+srv://') }
+    clientPromise = globalThis.__mongo = client.connect()
+  }
+  try { return (await clientPromise).db(process.env.MONGODB_DB || 'arabic_hub') }
+  catch (e) {
+    clientPromise = globalThis.__mongo = null // عشان المحاولة الجاية تتصل من جديد
+    console.error(e)
+    throw httpError(500, mongoReason(e))
+  }
+}
+
+// رسالة واضحة بسبب فشل الاتصال (من غير ما تكشف أي بيانات سرية)
+function mongoReason(e) {
+  const m = `${e?.message || ''} ${e?.codeName || ''}`
+  if (e?.code === 18 || e?.code === 8000 || /auth/i.test(m)) return 'الداتابيز رفضت الدخول: اسم المستخدم أو الباسورد في MONGODB_URI غلط'
+  if (/ENOTFOUND|querySrv|getaddrinfo/i.test(m)) return 'عنوان الكلاستر في MONGODB_URI غلط'
+  if (/Server selection timed out|timed out|ECONNREFUSED|whitelist|IP/i.test(m)) return 'مش قادر يوصل للكلاستر: راجعي إن 0.0.0.0/0 موجود في IP Access List وإن الكلاستر مش Paused'
+  return 'مش قادر يتصل بالداتابيز'
 }
 
 // ---- أخطاء ورد JSON ----
