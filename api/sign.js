@@ -6,7 +6,9 @@ import { httpError, requireAuth, send, wrap } from './_lib.js'
 export default wrap(async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'POST بس' })
   requireAuth(req)
-  const { CLOUDINARY_CLOUD_NAME: cloud, CLOUDINARY_API_KEY: key, CLOUDINARY_API_SECRET: sec } = process.env
+  // بيشيل المسافات والعلامات الخفية اللي بتدخل مع النسخ
+  const clean = (v) => (v || '').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff"'\s]/g, '')
+  const cloud = clean(process.env.CLOUDINARY_CLOUD_NAME), key = clean(process.env.CLOUDINARY_API_KEY), sec = clean(process.env.CLOUDINARY_API_SECRET)
   if (!cloud || !key || !sec) throw httpError(500, 'بيانات Cloudinary مش متحطة في إعدادات Vercel')
   const timestamp = Math.floor(Date.now() / 1000)
   const folder = 'arabic-hub'
