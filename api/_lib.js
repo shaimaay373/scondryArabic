@@ -16,9 +16,11 @@ let clientPromise = globalThis.__mongo
 export async function db() {
   if (!process.env.MONGODB_URI) throw httpError(500, 'MONGODB_URI مش متحط في إعدادات Vercel')
   if (!clientPromise) {
+    const bad = uriProblem(process.env.MONGODB_URI)
+    if (bad) throw httpError(500, 'رابط MONGODB_URI مكتوب غلط: ' + bad)
     let client
     try { client = new MongoClient(process.env.MONGODB_URI.trim(), { maxPoolSize: 5, serverSelectionTimeoutMS: 8000 }) }
-    catch (e) { throw httpError(500, 'رابط MONGODB_URI مكتوب غلط — لازم يبدأ بـ mongodb:// أو mongodb+srv://') }
+    catch (e) { console.error(e); throw httpError(500, 'رابط MONGODB_URI مكتوب غلط: راجعي إنك نسختيه كامل من Atlas من غير تعديل غير الباسورد') }
     clientPromise = globalThis.__mongo = client.connect()
   }
   try { return (await clientPromise).db(process.env.MONGODB_DB || 'arabic_hub') }
@@ -27,6 +29,22 @@ export async function db() {
     console.error(e)
     throw httpError(500, mongoReason(e))
   }
+}
+
+// بيحدد إيه الغلط في شكل الرابط (من غير ما يعرض الرابط أو الباسورد)
+function uriProblem(raw = '') {
+  const u = raw.trim()
+  const p = ''
+  if (/^MONGODB_URI\s*=/i.test(u)) return p + 'امسحي "MONGODB_URI=" من أول القيمة — القيمة تبدأ بـ mongodb:// على طول'
+  if (/^["'`]|["'`]$/.test(u)) return p + 'امسحي علامات التنصيص " " اللي في أول وآخر الرابط'
+  if (!/^mongodb(\+srv)?:\/\//.test(u)) return p + 'لازم يبدأ بـ mongodb:// أو mongodb+srv://'
+  if (/[<>]/.test(u)) return p + 'لسه فيه علامات < > — امسحيها وحطي الباسورد مكان <db_password>'
+  if (/\s/.test(u)) return p + 'فيه مسافة أو سطر جديد جوه الرابط — امسحيها'
+  if (/[^\x21-\x7e]/.test(u)) return p + 'فيه حروف عربي أو حروف مش إنجليزي جوه الرابط (زي كلمة "الباسورد") — حطي الباسورد الحقيقي مكانها'
+  const creds = u.replace(/^mongodb(\+srv)?:\/\//, '').split('/')[0]
+  if ((creds.match(/@/g) || []).length !== 1) return p + 'الباسورد فيه علامة @ أو الرابط ناقص — اعملي باسورد Autogenerate (حروف وأرقام بس)'
+  if (!creds.split('@')[0].includes(':')) return p + 'ناقص الباسورد — الشكل الصح: mongodb://arabichub:الباسورد@...'
+  return null
 }
 
 // رسالة واضحة بسبب فشل الاتصال (من غير ما تكشف أي بيانات سرية)
