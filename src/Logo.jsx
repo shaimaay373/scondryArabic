@@ -2,7 +2,7 @@ import { school } from './content'
 
 // شعار القسم: لو فيه school.logo في content.js بيظهر هو، غير كده يظهر الشعار الافتراضي
 export function Logo({ size = 38 }) {
-  if (school.logo) return <img className="logoimg" src={school.logo} width={size} height={size} alt={'شعار ' + school.division} />
+  if (school.logo) return <img className="logoimg" src={school.logo} style={{ height: size, width: 'auto' }} alt={'شعار ' + school.name} />
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label={'شعار ' + school.division}>
       <circle cx="32" cy="32" r="31" fill="#fff" />

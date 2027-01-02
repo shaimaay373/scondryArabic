@@ -16,7 +16,7 @@ export const school = {
   division: 'قسم العربي',
   stage: 'المرحلة الثانوية بنين',
   agentName: 'أ/ محمد عبدالعاطي',
-  logo: '', // مثال: 'images/logo.png'
+  logo: 'images/logo.png', // شعار مدارس سيتي الخاصة
   about: 'مدرسة تهتم ببناء شخصية الطالب علميًا وتربويًا، وتواكب التطوير الرقمي في التعليم.',
 }
 
@@ -37,7 +37,7 @@ export const links = [
 
 // إدارة المرحلة (photo: 'images/اسم.jpg')
 export const leaders = [
-  { prefix: 'الحاج', name: 'صلاح ضيف الله', role: 'رئيس مجلس الإدارة', photo: '' },
+  { prefix: 'الحاج', name: 'صلاح ضيف الله', role: 'رئيس مجلس الإدارة', photo: 'images/leaders/salah-deifallah.jpg' },
   { prefix: 'الأستاذ', name: 'حسني عبدالرحمن', role: 'مدير عام المدارس', photo: '' },
   { prefix: 'الأستاذ', name: 'محمد عبدالعاطي', role: 'وكيل المرحلة الثانوية بنين', photo: '' },
 ]
