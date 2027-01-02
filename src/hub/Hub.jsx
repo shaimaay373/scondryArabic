@@ -86,7 +86,10 @@ export default function Hub() {
           <nav className="p-nav" ref={navRef} aria-label="أقسام الصفحة">
             {sections.map(([id, l]) => <button key={id} className={active === id ? 'on' : ''} onClick={() => to(id)}>{l}</button>)}
           </nav>
-          <button className="btn primary" onClick={() => { scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => searchRef.current?.focus({ preventScroll: true }), 450) }} aria-label="بحث في البوابة"><Search size={18} /><span className="hide-s">بحث</span></button>
+          <div className="p-hbtns">
+            <button className="btn primary" onClick={() => { scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => searchRef.current?.focus({ preventScroll: true }), 450) }} aria-label="بحث في البوابة"><Search size={18} /><span className="hide-s">بحث</span></button>
+            <a className="btn ghost" href="#admin" aria-label="لوحة التحكم" title="لوحة التحكم"><Settings2 size={18} /><span className="hide-s">لوحة التحكم</span></a>
+          </div>
         </div>
         <i className="p-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
       </header>

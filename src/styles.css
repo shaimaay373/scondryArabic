@@ -537,6 +537,8 @@ html { scroll-behavior: smooth }
 .p-head { position: sticky; top: 0; z-index: 40; background: rgb(255 255 255 / .92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); transition: box-shadow .3s }
 .p-head.scrolled { box-shadow: 0 8px 26px -16px rgb(25 55 130 / .35) }
 .p-headin { display: flex; align-items: center; gap: 18px; min-height: 70px }
+.p-hbtns { display: flex; align-items: center; gap: 8px; flex: none }
+.p-hbtns .btn.ghost { background: var(--surface) }
 .p-head .brand { text-align: start } .p-head .brand b { font-family: var(--kufi); font-size: 19px; color: var(--pri-dk) } .p-head .brand small { display: block }
 .p-nav { display: flex; gap: 2px; margin-inline-start: auto; overflow-x: auto; scrollbar-width: none }
 .p-nav::-webkit-scrollbar { display: none }
@@ -545,7 +547,7 @@ html { scroll-behavior: smooth }
 .p-nav button.on { color: var(--pri) }
 .p-nav button::after { content: ''; position: absolute; inset-inline: 12px; bottom: 3px; height: 3px; border-radius: 3px; background: var(--sand); transform: scaleX(0); transition: transform .3s var(--ease) }
 .p-nav button.on::after { transform: scaleX(1) }
-@media (max-width: 1100px) { .p-headin { flex-wrap: wrap; padding-block: 8px; gap: 8px } .p-nav { order: 3; width: 100%; margin: 0 -8px } .p-headin > .btn { margin-inline-start: auto } }
+@media (max-width: 1100px) { .p-headin { flex-wrap: wrap; padding-block: 8px; gap: 8px } .p-nav { order: 3; width: 100%; margin: 0 -8px } .p-headin > .p-hbtns { margin-inline-start: auto } }
 @media (max-width: 520px) { .hide-s { display: none } .p-head .brand small { display: none } }
 
 /* الواجهة */
@@ -817,6 +819,8 @@ html { scroll-behavior: smooth }
 .ad-head { position: sticky; top: 0; z-index: 30; background: rgb(255 255 255 / .94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line) }
 .ad-headin { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 68px }
 .ad-head .brand b { font-family: var(--kufi); color: var(--pri-dk); font-size: 18px }
+.ad-headin .btns { display: flex; gap: 8px; flex: none } .ad-headin .brand { min-width: 0 }
+@media (max-width: 520px) { .ad-head .brand b { font-size: 15px; line-height: 1.5 } .ad-headin .btns .btn { padding: 0 12px } }
 .ad-main { display: grid; gap: 18px; padding-block: 24px 80px; animation: rise .5s var(--ease) both }
 .ad-demo { background: var(--sand-soft); border: 1px solid #EBCB8B; border-radius: 14px; padding: 12px 16px; color: #6B4E10; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 15px }
 .ad-demo .btn { margin-inline-start: auto }

@@ -28,8 +28,10 @@ const FIELDS = {
 }
 const blank = (col) => Object.fromEntries(FIELDS[col].map(([k, , t, opts]) => [k, t === 'date' ? todayISO() : t === 'images' ? [] : t === 'select' ? opts[0][0] : '']))
 const SKEY = 'arabic-hub-admin'
+const ADMIN_TITLE = 'لوحة التحكم - قسم العربي لثانوي بنين'
 
 export default function Admin() {
+  useEffect(() => { const old = document.title; document.title = ADMIN_TITLE; return () => { document.title = old } }, [])
   const [auth, setAuth] = useState(() => { try { return JSON.parse(sessionStorage.getItem(SKEY)) } catch { return null } })
   const login = (a) => { setAuth(a); try { sessionStorage.setItem(SKEY, JSON.stringify(a)) } catch { /* */ } }
   const logout = () => { setAuth(null); try { sessionStorage.removeItem(SKEY) } catch { /* */ } }
@@ -51,7 +53,7 @@ function Login({ onOk }) {
     <div className="login">
       <a className="btn link loginback" href="#"><Eye size={18} />الرجوع للبوابة</a>
       <div className="loginbox">
-        <div className="loginhead"><Logo size={64} /><h1>لوحة تحكم {school.division}</h1><p>للوكيل ومسؤولة البوابة بس — ادخلي بالرقم السري</p></div>
+        <div className="loginhead"><Logo size={64} /><h1>{ADMIN_TITLE}</h1><p>للوكيل ومسؤولة البوابة بس — ادخلي بالرقم السري</p></div>
         <form className="loginform" onSubmit={submit} noValidate>
           <Field label="الرقم السري" error={err}>
             <div className="inico"><KeyRound size={18} /><input type="password" inputMode="numeric" autoComplete="current-password" dir="ltr" value={pin} onChange={(e) => { setPin(e.target.value); setErr('') }} /></div>
@@ -109,7 +111,7 @@ function Panel({ auth, onLogout }) {
     <div className="admin">
       <header className="ad-head">
         <div className="wrap ad-headin">
-          <div className="brand"><Logo size={40} /><div><b>لوحة تحكم {school.division}</b><small>أهلاً {auth.name}</small></div></div>
+          <div className="brand"><Logo size={40} /><div><b>{ADMIN_TITLE}</b><small>أهلاً {auth.name}</small></div></div>
           <div className="btns">
             <a className="btn ghost" href="#"><Eye size={18} /><span className="hide-s">عرض البوابة</span></a>
             <button className="btn ghost danger-t" onClick={onLogout}><LogOut size={18} /><span className="hide-s">خروج</span></button>
