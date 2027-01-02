@@ -13,13 +13,16 @@ export const COLS = {
 
 // ---- الاتصال بقاعدة البيانات (بيتعمل مرة واحدة ويتعاد استخدامه) ----
 let clientPromise = globalThis.__mongo
+// بيشيل المسافات والعلامات الخفية (اتجاه الكتابة/BOM) اللي بتدخل مع النسخ من Notepad
+const cleanUri = (v = '') => v.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').trim()
 export async function db() {
   if (!process.env.MONGODB_URI) throw httpError(500, 'MONGODB_URI مش متحط في إعدادات Vercel')
   if (!clientPromise) {
-    const bad = uriProblem(process.env.MONGODB_URI)
+    const uri = cleanUri(process.env.MONGODB_URI)
+    const bad = uriProblem(uri)
     if (bad) throw httpError(500, 'رابط MONGODB_URI مكتوب غلط: ' + bad)
     let client
-    try { client = new MongoClient(process.env.MONGODB_URI.trim(), { maxPoolSize: 5, serverSelectionTimeoutMS: 8000 }) }
+    try { client = new MongoClient(uri, { maxPoolSize: 5, serverSelectionTimeoutMS: 8000 }) }
     catch (e) { console.error(e); throw httpError(500, 'رابط MONGODB_URI مكتوب غلط: راجعي إنك نسختيه كامل من Atlas من غير تعديل غير الباسورد') }
     clientPromise = globalThis.__mongo = client.connect()
   }
